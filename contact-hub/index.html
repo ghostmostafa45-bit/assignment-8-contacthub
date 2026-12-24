@@ -1,0 +1,382 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>ContactHub - Smart Contact Manager</title>
+
+    <!-- Stylesheets -->
+    <link rel="stylesheet" href="css/style.css">
+    <link
+        rel="stylesheet"
+        href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css"
+    >
+
+    <!-- SweetAlert2 -->
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+</head>
+
+<body>
+
+    <!-- Header -->
+    <header class="topbar">
+        <div class="topbar-inner">
+
+            <a class="brand" href="#">
+                <span class="brand-icon">
+                    <i class="bi bi-person-vcard-fill"></i>
+                </span>
+
+                <span>
+                    <strong>Contact<span>Hub</span></strong>
+                    <small>Smart Contact Manager</small>
+                </span>
+            </a>
+
+            <div class="header-actions">
+                <button class="add-contact-btn" id="addContactBtn">
+                    <i class="bi bi-plus-lg"></i>
+                    Add Contact
+                </button>
+
+                <button class="header-icon" aria-label="Notifications">
+                    <i class="bi bi-bell-fill"></i>
+                </button>
+
+                <button class="header-icon" aria-label="Settings">
+                    <i class="bi bi-gear-fill"></i>
+                </button>
+
+                <div class="profile-avatar">M</div>
+            </div>
+
+        </div>
+    </header>
+
+
+    <!-- Main Content -->
+    <main class="page-wrap">
+
+        <!-- Statistics -->
+        <section class="stats-grid">
+
+            <article class="stat-card">
+                <div class="stat-icon total-icon">
+                    <i class="bi bi-people-fill"></i>
+                </div>
+
+                <div class="stat-info">
+                    <span>TOTAL</span>
+                    <strong id="totalCount">0</strong>
+                </div>
+            </article>
+
+            <article class="stat-card">
+                <div class="stat-icon favorite-icon">
+                    <i class="bi bi-star-fill"></i>
+                </div>
+
+                <div class="stat-info">
+                    <span>FAVORITES</span>
+                    <strong id="favoriteCount">0</strong>
+                </div>
+            </article>
+
+            <article class="stat-card">
+                <div class="stat-icon emergency-icon">
+                    <i class="bi bi-heart-pulse-fill"></i>
+                </div>
+
+                <div class="stat-info">
+                    <span>EMERGENCY</span>
+                    <strong id="emergencyCount">0</strong>
+                </div>
+            </article>
+
+        </section>
+
+
+        <!-- Contacts and Side Panels -->
+        <div class="content-grid">
+
+            <!-- Contacts Section -->
+            <section class="contacts-section">
+
+                <div class="section-heading">
+                    <div>
+                        <h1>All Contacts</h1>
+                        <p id="contactsSubtitle">
+                            Manage and organize your 0 contacts
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Search -->
+                <div class="search-box">
+                    <i class="bi bi-search"></i>
+
+                    <input
+                        id="searchInput"
+                        type="text"
+                        placeholder="Search by name, phone, or email..."
+                        autocomplete="off"
+                    >
+
+                    <button
+                        id="clearSearch"
+                        class="clear-search"
+                        aria-label="Clear search"
+                    >
+                        <i class="bi bi-x-lg"></i>
+                    </button>
+                </div>
+
+                <!-- Contacts List -->
+                <div id="contactsList" class="contacts-list"></div>
+
+                <!-- Empty State -->
+                <div id="emptyState" class="empty-state">
+                    <div class="empty-icon">
+                        <i class="bi bi-person-vcard"></i>
+                    </div>
+
+                    <strong>No contacts found</strong>
+
+                    <p>Click "Add Contact" to get started</p>
+                </div>
+
+            </section>
+
+
+            <!-- Sidebar -->
+            <aside class="side-panels">
+
+                <!-- Favorites -->
+                <section class="side-card favorites-card">
+
+                    <div class="side-card-heading">
+                        <span class="side-icon favorite-icon">
+                            <i class="bi bi-star-fill"></i>
+                        </span>
+
+                        <div>
+                            <h2>Favorites</h2>
+                            <p>Quick access to starred contacts</p>
+                        </div>
+                    </div>
+
+                    <div class="side-card-content" id="favoritesList">
+                        <p class="side-empty">No favorites yet</p>
+                    </div>
+
+                </section>
+
+
+                <!-- Emergency Contacts -->
+                <section class="side-card emergency-card">
+
+                    <div class="side-card-heading">
+                        <span class="side-icon emergency-icon">
+                            <i class="bi bi-heart-pulse-fill"></i>
+                        </span>
+
+                        <div>
+                            <h2>Emergency</h2>
+                            <p>Important contacts for urgent calls</p>
+                        </div>
+                    </div>
+
+                    <div class="side-card-content" id="emergencyList">
+                        <p class="side-empty">No emergency contacts</p>
+                    </div>
+
+                </section>
+
+            </aside>
+
+        </div>
+
+    </main>
+
+
+    <!-- Add / Edit Contact Modal -->
+    <div class="modal-backdrop" id="contactModal">
+
+        <div
+            class="contact-modal"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="modalTitle"
+        >
+
+            <!-- Modal Header -->
+            <div class="modal-header">
+                <h2 id="modalTitle">Add New Contact</h2>
+
+                <button
+                    type="button"
+                    class="close-modal"
+                    id="closeModal"
+                    aria-label="Close"
+                >
+                    <i class="bi bi-x-lg"></i>
+                </button>
+            </div>
+
+
+            <!-- Contact Form -->
+            <form id="contactForm">
+
+                <div class="modal-body">
+
+                    <!-- Profile Photo -->
+                    <div class="photo-area">
+
+                        <div class="photo-preview" id="photoPreview">
+                            <i class="bi bi-person-fill"></i>
+                        </div>
+
+                        <label class="change-photo-btn" for="photoInput">
+                            <i class="bi bi-camera-fill"></i>
+                            Change Photo
+                        </label>
+
+                        <input
+                            type="file"
+                            id="photoInput"
+                            accept="image/*"
+                            hidden
+                        >
+
+                    </div>
+
+
+                    <!-- Personal Information -->
+                    <div class="form-group">
+                        <label for="fullName">
+                            Full Name <span>*</span>
+                        </label>
+
+                        <input
+                            id="fullName"
+                            type="text"
+                            placeholder="Enter full name"
+                            required
+                        >
+                    </div>
+
+
+                    <div class="form-group">
+                        <label for="phoneNumber">
+                            Phone Number <span>*</span>
+                        </label>
+
+                        <input
+                            id="phoneNumber"
+                            type="tel"
+                            placeholder="e.g., 01012345678"
+                            required
+                        >
+                    </div>
+
+
+                    <div class="form-group">
+                        <label for="emailAddress">Email Address</label>
+
+                        <input
+                            id="emailAddress"
+                            type="email"
+                            placeholder="name@example.com"
+                        >
+                    </div>
+
+
+                    <div class="form-group">
+                        <label for="contactAddress">Address</label>
+
+                        <input
+                            id="contactAddress"
+                            type="text"
+                            placeholder="Enter address"
+                        >
+                    </div>
+
+
+                    <!-- Contact Group -->
+                    <div class="form-group">
+                        <label for="contactGroup">Group</label>
+
+                        <select id="contactGroup">
+                            <option value="">Select a group</option>
+                            <option>Family</option>
+                            <option>Friends</option>
+                            <option>Work</option>
+                            <option>Other</option>
+                        </select>
+                    </div>
+
+
+                    <!-- Notes -->
+                    <div class="form-group">
+                        <label for="contactNotes">Notes</label>
+
+                        <textarea
+                            id="contactNotes"
+                            placeholder="Add notes about this contact"
+                        ></textarea>
+                    </div>
+
+
+                    <!-- Contact Options -->
+                    <div class="check-options">
+
+                        <label>
+                            <input type="checkbox" id="isFavorite">
+                            <i class="bi bi-star-fill"></i>
+                            Favorite
+                        </label>
+
+                        <label>
+                            <input type="checkbox" id="isEmergency">
+                            <i class="bi bi-heart-pulse-fill"></i>
+                            Emergency
+                        </label>
+
+                    </div>
+
+                </div>
+
+
+                <!-- Modal Footer -->
+                <div class="modal-footer">
+
+                    <button
+                        type="button"
+                        class="cancel-btn"
+                        id="cancelModal"
+                    >
+                        Cancel
+                    </button>
+
+                    <button type="submit" class="save-btn">
+                        <i class="bi bi-check-lg"></i>
+                        <span id="saveButtonText">Save Contact</span>
+                    </button>
+
+                </div>
+
+            </form>
+
+        </div>
+
+    </div>
+
+
+    <!-- JavaScript -->
+    <script src="js/script.js"></script>
+
+</body>
+</html>
